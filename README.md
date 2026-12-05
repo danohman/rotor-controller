@@ -26,6 +26,7 @@
   QRZ.com login with the XML data subscription, entered in Settings → Location).
 - **Overlap handling** for 450 degree rotors such as the Yaesu G-800DXA: the program picks the way round that stays within the
   rotor's travel and shows "(overlap)" past 360 degrees.
+- **Click the dial to turn**; the bearing under the mouse pointer is shown before you click.
 - **Hold-to-run jog buttons**; the CW / CCW buttons and the dial ring pulse while the antenna is moving.
 - **Optional elevation axis** (where the protocol supports it) with a clickable elevation bar.
 - **Light and dark themes**, kilometers or miles, optional always-on-top.

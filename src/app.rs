@@ -951,15 +951,31 @@ impl App {
                 painter.text(pos, Align2::CENTER_CENTER, sub, FontId::proportional(12.0), p.amber);
             }
         }
-        if resp.hovered() && self.heading.is_some() {
-            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+        if self.heading.is_none() {
+            return;
         }
-        if self.heading.is_some()
-            && let Some(pos) = resp.interact_pointer_pos().filter(|_| resp.clicked())
-        {
-            let b = ((pos.x - c.x) as f64).atan2(-((pos.y - c.y) as f64)).to_degrees().rem_euclid(360.0);
+        // Whole degrees, so the readout under the pointer is exactly what a click commands.
+        let bearing = |pos: Pos2| ((pos.x - c.x) as f64).atan2(-((pos.y - c.y) as f64)).to_degrees().round().rem_euclid(360.0);
+        if let Some(pos) = resp.hover_pos() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+            let b = bearing(pos);
+            painter.line_segment([pt(b, r * 0.62), pt(b, r - 2.0)], Stroke::new(1.5, p.text.gamma_multiply(0.7)));
+            let galley = painter.layout_no_wrap(format!("{b:.0}°"), theme::bold(12.5), p.text);
+            let box_size = galley.size() + vec2(12.0, 6.0);
+            // Above the pointer, or below it near the top edge; always inside the dial's area.
+            let above = pos.y - 18.0;
+            let y = if above - box_size.y / 2.0 < resp.rect.top() { pos.y + 28.0 } else { above };
+            let half = box_size / 2.0;
+            let center = egui::pos2(pos.x, y).clamp(resp.rect.min + half, resp.rect.max - half);
+            let chip = egui::Rect::from_center_size(center, box_size);
+            painter.rect_filled(chip, 6.0, p.card);
+            painter.rect_stroke(chip, 6.0, Stroke::new(1.0, p.accent), egui::StrokeKind::Inside);
+            painter.galley(chip.center() - galley.size() / 2.0, galley, p.text);
+        }
+        if let Some(pos) = resp.interact_pointer_pos().filter(|_| resp.clicked()) {
+            let b = bearing(pos);
             self.manual = format!("{:.0}", b);
-            self.go(b.round(), None);
+            self.go(b, None);
         }
     }
 
